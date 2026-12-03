@@ -311,6 +311,7 @@
           }
         },
         "trustEnv": { "description": "The variables set to the workspace, each an app's list of trusted paths.", "type": "array", "items": { "type": "string" } },
+        "env": { "description": "What the tier's apps set in every session's environment beyond the container's.", "type": "object", "additionalProperties": { "type": "string" } },
         "environment": { "description": "What the tier's container sets in every session's environment, as flong computes it.", "type": "object", "additionalProperties": { "type": "string" } },
         "forward": { "description": "Whether the tier's published ports go on the project's own address.", "type": "boolean" },
         "nix": {

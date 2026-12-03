@@ -116,7 +116,8 @@ in
           default = config.apps.git.authenticated;
           defaultText = lib.literalExpression "config.apps.git.authenticated";
           description = ''
-            Sign commits: SSH_AUTH_SOCK in a session is frisket's agent at
+            Sign commits: SSH_AUTH_SOCK in a session, and in a shell in the
+            container given no agent, is frisket's agent at
             /run/frisket-sign/<tier>/agent, which signs git's SSHSIGs with
             `chase.apps.ssh.agentSocket`'s keys and refuses anything else.
             Which key, and that git signs at all, is the user's git config's
@@ -154,11 +155,36 @@ in
           programs.git.config.credential."https://${host}".helper =
             "!f() { if [ \"$1\" = get ]; then printf 'username=x-access-token\\npassword=%s\\n' ${lib.escapeShellArg cfg.placeholder}; fi; }; f";
         })
+        # frisket's agent for a shell given no agent, never in place of
+        # one it was given. environment.variables would be an unconditional
+        # export in /etc/set-environment, which every shell that starts
+        # with a fresh environment sources -- a login shell an sshd in the
+        # container starts among them -- and so would replace the agent
+        # that sshd forwarded. shellInit runs after it, in bash's
+        # /etc/profile (and zsh's /etc/zshenv and fish's config.fish, where
+        # the container has them); not in extraInit, which is /etc/set-environment's too, and whose lines
+        # flong reads without a shell and refuses a conditional of. A
+        # session is given the socket by exec instead (session.tiers.env,
+        # below), and so has it before any shell starts.
+        #
+        # A default weakens nothing: what keeps the user's keys safe is that
+        # neither they nor the user's own agent are reachable in the
+        # container, and frisket's signs only git's SSHSIGs. SSH_AUTH_SOCK
+        # only points at a socket, and any process in a session can already
+        # set it to another.
         (mkIf (signing ? ${name}) {
-          environment.variables.SSH_AUTH_SOCK = "${signDir name}/agent";
+          environment.shellInit = ''
+            if [ -z "$SSH_AUTH_SOCK" ]; then
+              export SSH_AUTH_SOCK=${signDir name}/agent
+            fi
+          '';
         })
       ];
     })) cfg.tiers;
+
+    chase.internal.config.session.tiers = lib.mapAttrs (name: _: {
+      env.SSH_AUTH_SOCK = "${signDir name}/agent";
+    }) signing;
 
     services.frisket.policies = lib.mapAttrs (name: _: { gitSigning = true; }) signing;
 

@@ -69,6 +69,13 @@ type Tier struct {
 	// MISE_TRUSTED_CONFIG_PATHS -- for an app whose tier trusts its
 	// checkouts.
 	TrustEnv []string `json:"trustEnv,omitempty"`
+	// Env is what the tier's apps set in every session's environment
+	// beyond the container's: git's signing agent, SSH_AUTH_SOCK. Not the
+	// container's own, whose values are /etc/set-environment's, which
+	// every shell that starts with a fresh environment sources: an sshd's
+	// login shell in the container would have its forwarded agent
+	// replaced. There the app makes its value a shell's default instead.
+	Env map[string]string `json:"env,omitempty"`
 	// Environment is what the tier's container sets in every session's
 	// environment, as flong's module computed it from the container's
 	// options and wrote it into the declaration: what /etc/set-environment

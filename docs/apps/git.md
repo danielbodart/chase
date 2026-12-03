@@ -25,7 +25,9 @@ chase.tiers.trusted.apps.git = { enable = true; authenticated = true; writes = "
 
 A tier that signs has `SSH_AUTH_SOCK=/run/frisket-sign/<tier>/agent`:
 frisket's agent, which lists `chase.apps.ssh.agentSocket`'s keys and signs
-only git's SSHSIGs with them. Turn signing on in your own git config
+only git's SSHSIGs with them. A session gets it at launch. A shell in the
+container gets it only when it has no `SSH_AUTH_SOCK`, so an sshd's
+forwarded agent stays. Turn signing on in your own git config
 (`gpg.format = ssh`, `user.signingkey`, `commit.gpgsign`), bound in by
 `authenticated`.
 

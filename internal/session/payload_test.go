@@ -269,6 +269,21 @@ func TestATrustingAppsVariableIsTheWorkspace(t *testing.T) {
 	}
 }
 
+// ENV: each variable an app sets is set as it says, unless the container
+// sets it, and a grant's own value wins.
+func TestAnAppsVariableIsSetUnlessTheContainerSetsIt(t *testing.T) {
+	f := newFixture(t)
+	f.c.Tiers["plain"] = Tier{Env: map[string]string{"SSH_AUTH_SOCK": "/run/frisket-sign/plain/agent", "B": "b"}}
+	p, _ := f.run(t, "plain", "/w", "", Given{Env: []Var{{"B", "grant"}}}, "shell")
+	if want := []string{"B=grant", "SSH_AUTH_SOCK=/run/frisket-sign/plain/agent"}; !slices.Equal(p.env, want) {
+		t.Errorf("the environment is %q, not %q", p.env, want)
+	}
+	f.c.Tiers["plain"] = Tier{Env: map[string]string{"SSH_AUTH_SOCK": "/a"}, Environment: map[string]string{"SSH_AUTH_SOCK": "/b"}}
+	if p, _ = f.run(t, "plain", "/w", "", Given{}, "shell"); len(p.env) != 0 {
+		t.Errorf("the container's was not left to it: %q", p.env)
+	}
+}
+
 // STORES: each variable a store names is set to its path in the store's
 // directory, unless the container sets it, which is then left to it; a
 // grant's own value wins, as any of the tier's does; and two stores

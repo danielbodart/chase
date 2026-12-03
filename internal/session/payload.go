@@ -136,9 +136,10 @@ const never = 4102444800000
 // anything of flong's, the container's or chase's of the same name
 // replaces, said once by name; then where its stores are, each variable
 // unless the container sets it (codex's CODEX_HOME among them), the
-// workspace in each trusting app's variable (TrustEnv), the Cloudflare
-// account, and the grant's exports, which win over the tier's of the
-// same name, a project's own account over the tier's. flong refuses an exec
+// workspace in each trusting app's variable (TrustEnv), the apps' own
+// variables (Env: git's signing agent), each unless the container sets it,
+// the Cloudflare account, and the grant's exports, which win over the
+// tier's of the same name, a project's own account over the tier's. flong refuses an exec
 // that sets a name the container's environment already sets, or one the
 // launch sets itself, and so a variable the container sets to the same
 // value is left to the container, and one it sets to another value, or one
@@ -222,6 +223,13 @@ func Payload(c Config, tier, workspace, binds string, args []string, given Given
 	for _, k := range t.TrustEnv {
 		if _, sets := t.Environment[k]; !sets {
 			set(k, workspace)
+		}
+	}
+	// The tier's apps' own, unless the container sets the variable, as a
+	// store's.
+	for _, k := range slices.Sorted(maps.Keys(t.Env)) {
+		if _, sets := t.Environment[k]; !sets {
+			set(k, t.Env[k])
 		}
 	}
 	if cf := t.Cloudflare; cf != nil {

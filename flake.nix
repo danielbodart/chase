@@ -383,7 +383,9 @@
               && ! f.chase-strict.steering ? lan)
               || throw "assertions: a direct tier's steering does not say its lan";
             # GIT SIGNING follows authenticated: trusted's sessions sign
-            # through frisket's agent for the tier, strict's have none.
+            # through frisket's agent for the tier, strict's have none. A
+            # session is given it by exec; a shell in the container takes it
+            # only as a default, so an agent an sshd there forwarded stays.
             assert refused "signing with no agent"
               { chase.apps.ssh.agentSocket = null; }
               "chase.tiers.trusted.apps.git.sign is on, and chase.apps.ssh.agentSocket names no agent";
@@ -394,19 +396,28 @@
                 p = config.services.frisket.policies;
                 c = config.containers;
                 dir = "/run/frisket-sign/trusted";
+                session = config.chase.internal.config.session.tiers;
+                defaults = c: lib.hasInfix "SSH_AUTH_SOCK" c.config.environment.shellInit;
               in
               p.trusted.gitSigning && ! p.strict.gitSigning
               && config.services.frisket.gitSigning.agent == "/run/user/1000/gcr/ssh"
               && c.chase-trusted.bindMounts.${dir} == { hostPath = dir; isReadOnly = true; mountPoint = dir; }
-              && c.chase-trusted.config.environment.variables.SSH_AUTH_SOCK == "${dir}/agent"
-              && config.chase.internal.config.session.tiers.trusted.environment.SSH_AUTH_SOCK == "${dir}/agent"
+              && lib.hasInfix ''
+                if [ -z "$SSH_AUTH_SOCK" ]; then
+                  export SSH_AUTH_SOCK=${dir}/agent
+                fi
+              '' c.chase-trusted.config.environment.shellInit
+              && ! c.chase-trusted.config.environment.variables ? SSH_AUTH_SOCK
+              && session.trusted.env.SSH_AUTH_SOCK == "${dir}/agent"
+              && ! session.trusted.environment ? SSH_AUTH_SOCK
               && lib.any (p: p.pname or "" == "openssh") c.chase-trusted.config.environment.systemPackages
               && ! lib.any (lib.hasPrefix "/run/frisket-sign") (lib.attrNames c.chase-strict.bindMounts)
-              && ! c.chase-strict.config.environment.variables ? SSH_AUTH_SOCK
+              && ! defaults c.chase-strict && ! session.strict ? env
               && ! off.services.frisket.policies.trusted.gitSigning
               && off.services.frisket.gitSigning.agent == null
               && ! off.containers.chase-trusted.bindMounts ? ${dir}
-              && ! off.containers.chase-trusted.config.environment.variables ? SSH_AUTH_SOCK)
+              && ! defaults off.containers.chase-trusted
+              && ! off.chase.internal.config.session.tiers.trusted ? env)
               || throw "assertions: git signing is not where the tiers say";
             # RECORDING (record.nix) is a tier's own second launcher: on its
             # container, with its guard, binds and filter, but every
@@ -1329,6 +1340,7 @@
           ssh-session = pkgs.testers.runNixOSTest (import ./tests/ssh-session.nix { inherit self home-manager; });
           record-session = pkgs.testers.runNixOSTest (import ./tests/record-session.nix { inherit self home-manager; });
           devshell-session = pkgs.testers.runNixOSTest (import ./tests/devshell-session.nix { inherit self home-manager; });
+          agent-socket-session = pkgs.testers.runNixOSTest (import ./tests/agent-socket-session.nix { inherit self home-manager; });
         } // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           # Only where the pinned postgres:18 runs: the image is amd64's.
           docker-session = pkgs.testers.runNixOSTest (import ./tests/docker-session.nix { inherit self home-manager; });
