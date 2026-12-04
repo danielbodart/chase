@@ -109,16 +109,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795947522,
-        "narHash": "sha256-AMp6GvcHABDMt5MFkq41hA9TD38VmLjhntfLo3JVsbQ=",
+        "lastModified": 1796423456,
+        "narHash": "sha256-SJyd3FxTIRkVhEXTX0Bugfnlk0qem02pTGxxasfwyvA=",
         "owner": "danielbodart",
         "repo": "quoin",
-        "rev": "9e7ce4de83c1c9683306ada0925c45f06e73f033",
+        "rev": "59d5248a7b71c7002169e0a7238b09e08398cd0e",
         "type": "github"
       },
       "original": {
         "owner": "danielbodart",
-        "ref": "v0.124.38",
+        "ref": "v0.126.39",
         "repo": "quoin",
         "type": "github"
       }
