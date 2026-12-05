@@ -6,7 +6,7 @@ go 1.27.0
 
 require (
 	github.com/danielbodart/frisket v0.205.132
-	github.com/danielbodart/quoin v0.139.44
+	github.com/danielbodart/quoin v0.140.45
 	github.com/vektah/gqlparser/v2 v2.5.64
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.60.0
