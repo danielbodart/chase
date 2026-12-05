@@ -40,7 +40,7 @@
     # the host's, see ./module.nix); the checks and the VM tests do. frisket
     # follows this one, so the lock holds one quoin.
     quoin = {
-      url = "github:danielbodart/quoin/v0.135.40";
+      url = "github:danielbodart/quoin/v0.139.44";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
