@@ -5,7 +5,7 @@ module github.com/danielbodart/chase
 go 1.27.0
 
 require (
-	github.com/danielbodart/frisket v0.205.132
+	github.com/danielbodart/frisket v0.206.133
 	github.com/danielbodart/quoin v0.140.45
 	github.com/vektah/gqlparser/v2 v2.5.64
 	go.yaml.in/yaml/v3 v3.0.6

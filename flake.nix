@@ -20,12 +20,12 @@
     # one flong, in the lock. Each is pinned to a release tag, a commit its
     # CI passed, which scripts/pin.sh moves.
     flong = {
-      url = "github:danielbodart/flong/v0.170.136";
+      url = "github:danielbodart/flong/v0.171.137";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     frisket = {
-      url = "github:danielbodart/frisket/v0.205.132";
+      url = "github:danielbodart/frisket/v0.206.133";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flong.follows = "flong";
       inputs.quoin.follows = "quoin";

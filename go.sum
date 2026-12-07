@@ -1,7 +1,7 @@
 github.com/agnivade/levenshtein v1.2.2 h1:fI8RgiztYX1Nn5pBHHqQ9EMCCklhrmXqPRIedFmx5M4=
 github.com/agnivade/levenshtein v1.2.2/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
-github.com/danielbodart/frisket v0.205.132 h1:uIsouCz8/95/iDJjaSZLbzfNtIQhS1jLhz3HswIzCXU=
-github.com/danielbodart/frisket v0.205.132/go.mod h1:u3UU9reE4hvv/an/cRbNQ/g3dlQrsnwYvLMW9unKyAY=
+github.com/danielbodart/frisket v0.206.133 h1:1Ur9kZLeDlRMtBWl3h7aW+SfBcWkK0ekrrScNdQgeC0=
+github.com/danielbodart/frisket v0.206.133/go.mod h1:ipW2PAraudA8omDmAduZ/3lkZTj0lAo0/HXIV/czs8s=
 github.com/danielbodart/galley v0.42.31 h1:t8mHKxVxqZSM4WCnZR7N3GG46Mtgzj76sUGghDTVY4g=
 github.com/danielbodart/galley v0.42.31/go.mod h1:LG67o+3WXE7Kj9BQ0WclOtCq0Fbx46NP3pe6PqrLzs8=
 github.com/danielbodart/quoin v0.140.45 h1:Wb8bwVUUv+jo6Fv9HtmzB4GfYN7HjlWnLiK1YqAVaOI=
