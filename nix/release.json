@@ -1,0 +1,13 @@
+{
+  "version": "0.266.172",
+  "assets": {
+    "x86_64-linux": {
+      "url": "https://github.com/danielbodart/chase/releases/download/v0.266.172/chase-0.266.172-linux-amd64",
+      "hash": "sha256-V7vL2g6JeKColpOZGnfECTjxxJ9pgJhqRxwlIkO3WfM="
+    },
+    "aarch64-linux": {
+      "url": "https://github.com/danielbodart/chase/releases/download/v0.266.172/chase-0.266.172-linux-arm64",
+      "hash": "sha256-Pz67JY4gQelYRIt9jJPNopBowAyE/zxqYbMx4kUEVHM="
+    }
+  }
+}
