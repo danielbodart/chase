@@ -419,6 +419,15 @@
               && ! defaults off.containers.chase-trusted
               && ! off.chase.internal.config.session.tiers.trusted ? env)
               || throw "assertions: git signing is not where the tiers say";
+            # A chase.json's signer is the caller's SSH_AUTH_SOCK, never the
+            # agent frisket logs in with, unless the host names one.
+            assert
+              (let
+                agent = c: (configWith c).chase.internal.config.grant.signerAgent;
+              in
+              agent { chase.apps.ssh.agentSocket = "/run/user/1000/gcr/ssh"; } == ""
+              && agent { chase.signer.agentSocket = "/run/quoin-signer/agent"; } == "/run/quoin-signer/agent")
+              || throw "assertions: a chase.json's signer is not the caller's agent by default";
             # RECORDING (record.nix) is a tier's own second launcher: on its
             # container, with its guard, binds and filter, but every
             # connection steered to frisket and chase's record hooks in

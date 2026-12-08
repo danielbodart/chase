@@ -554,13 +554,16 @@ in
       };
       agentSocket = mkOption {
         type = types.nullOr (types.strMatching "/.*");
-        default = cfg.apps.ssh.agentSocket;
-        defaultText = lib.literalExpression "config.chase.apps.ssh.agentSocket";
+        default = null;
         description = ''
-          quoin-signer's agent, which a launch asks to sign a project's
-          chase.json that does not verify, through its policy-sign@quoin
-          extension: the signer shows the change and, allowed, signs it.
-          Null: the caller's SSH_AUTH_SOCK.
+          quoin-signer's agent, which `chase sign`, and a launch whose
+          project's chase.json does not verify, ask to sign it, through its
+          policy-sign@quoin extension: the signer shows the change and,
+          allowed, signs it. Null: the caller's SSH_AUTH_SOCK, so an ssh
+          session that forwarded an agent asks at the machine it came from.
+          Set it only where that is not quoin-signer's; it is then asked
+          whatever SSH_AUTH_SOCK says. `chase.apps.ssh.agentSocket` is not
+          its default: that is frisket's, a daemon with no caller.
         '';
       };
       # ALWAYS IS WIRED HERE, AND ONLY WHEN ASKED. frisket's Always signs
