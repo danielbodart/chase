@@ -20,12 +20,12 @@
     # one flong, in the lock. Each is pinned to a release tag, a commit its
     # CI passed, which scripts/pin.sh moves.
     flong = {
-      url = "github:danielbodart/flong/v0.171.137";
+      url = "github:danielbodart/flong/v0.172.138";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     frisket = {
-      url = "github:danielbodart/frisket/v0.206.133";
+      url = "github:danielbodart/frisket/v0.207.134";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flong.follows = "flong";
       inputs.quoin.follows = "quoin";
@@ -40,7 +40,7 @@
     # the host's, see ./module.nix); the checks and the VM tests do. frisket
     # follows this one, so the lock holds one quoin.
     quoin = {
-      url = "github:danielbodart/quoin/v0.140.45";
+      url = "github:danielbodart/quoin/v0.141.46";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
