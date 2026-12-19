@@ -858,6 +858,29 @@
               && ! config.environment.etc ? "claude-code/managed-settings.json"
               && ! none.containers.chase-trusted.config.environment.etc ? "claude-code/managed-settings.json")
               || throw "assertions: Claude Code's managed settings were not each container's";
+            # home-manager's ~/.claude/skills, each entry from its store
+            # source and read-only, less those kept on the host: never the
+            # folder itself, which holds what Claude Code keeps there.
+            assert
+              (let
+                skill = pkgs.writeTextDir "SKILL.md" "---\nname: s\ndescription: d\n---\n";
+                config = configWith {
+                  home-manager.users.alice.home.file = {
+                    ".claude/skills/shared".source = skill;
+                    ".claude/skills/kvm".source = skill;
+                    ".claude/skills/note/SKILL.md".text = "x";
+                    ".claude/elsewhere".source = skill;
+                  };
+                  chase.apps.claude.hostOnlySkills = [ "kvm" ];
+                };
+                binds = config.containers.chase-strict.bindMounts;
+                skills = builtins.filter (lib.hasPrefix "/home/alice/.claude/skills") (builtins.attrNames binds);
+              in
+              skills == [ "/home/alice/.claude/skills/note/SKILL.md" "/home/alice/.claude/skills/shared" ]
+              && binds."/home/alice/.claude/skills/shared".hostPath == "${skill}"
+              && binds."/home/alice/.claude/skills/shared".isReadOnly
+              && config.containers.chase-trusted.bindMounts ? "/home/alice/.claude/skills/shared")
+              || throw "assertions: home-manager's Claude Code skills were not each container's, less the host's own";
             # Google Cloud is only ever a project's (PLAN.md, decision 9): a
             # tier that takes no grant cannot enable it, an API it names
             # must exist, and a tier that has it gets gcloud and nothing in

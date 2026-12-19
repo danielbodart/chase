@@ -42,6 +42,19 @@ let
   hostEnabledPlugins = builtins.attrNames
     (config.home-manager.users.${cfg.user}.programs.claude-code.settings.enabledPlugins or { });
 
+  # What home-manager puts in the host's ~/.claude/skills, by its path under
+  # the home: the user's skills and personal plugins -- one of which carries
+  # the MCP servers of programs.mcp -- less those the user keeps on the host.
+  # Each is bound into a tier from its source in the store, so its target is
+  # neither made nor read on the host, and what Claude Code itself keeps
+  # there -- claude.ai's synced skills, its trash -- stays out of every tier.
+  # None, for a user whose home-manager configuration has none.
+  hostSkills = lib.filterAttrs
+    (target: _: lib.hasPrefix ".claude/skills/" target
+      && !builtins.elem (builtins.head (lib.splitString "/" (lib.removePrefix ".claude/skills/" target))) cfg.apps.claude.hostOnlySkills)
+    (lib.mapAttrs' (_: f: lib.nameValuePair f.target f.source)
+      (lib.filterAttrs (_: f: f.enable) (config.home-manager.users.${cfg.user}.home.file or { })));
+
   # --settings outranks user and project settings. Claude Code's own sandbox
   # is off: bwrap cannot nest in the container, which is the boundary anyway.
   tierSettings = tier: tierCfg:
@@ -81,6 +94,16 @@ in
         Claude Code itself. Declared rather than taken from a flake input of
         chase's own, so the version is the consumer's decision and chase does
         not pin one for them.
+      '';
+    };
+    hostOnlySkills = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "kvm" ];
+      description = ''
+        Names in home-manager's ~/.claude/skills that no tier is given: a
+        skill or personal plugin for the host's Claude Code alone, such as
+        one whose MCP server drives a machine.
       '';
     };
   };
@@ -197,10 +220,14 @@ in
           config.environment.etc."claude-code/managed-settings.json" = mkIf (tier.apps.claude.managedSettings != { }) {
             source = json.generate "claude-${name}-managed-settings.json" tier.apps.claude.managedSettings;
           };
+          # home-manager's skills and personal plugins, read-only in every
+          # scope: each source is in the store, so there is nothing to write
+          # back to, and a skill may be a single file, which no overlay covers.
           bindMounts = {
             "${claudeDir}/settings.json" = bind "${claudeDir}/settings.json" true;
             "${claudeDir}/statusline.sh" = bind "${claudeDir}/statusline.sh" true;
-          };
+          } // lib.mapAttrs' (target: source:
+            lib.nameValuePair "${cfg.home}/${target}" (bind "${source}" true)) hostSkills;
         }
         (mkIf (!tier.apps.claude.connectors) {
           config.environment.variables.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
