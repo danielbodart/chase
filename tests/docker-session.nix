@@ -227,10 +227,15 @@ in
       # What frisket may say of a request in the flows Compose runs: admitted,
       # or the daemon's own 404 for an object that is not there yet, and
       # either way the operation it was judged as.
+      # Refusals a client tolerates. docker-compose 5.8+ calls GET /info on an attached `up` and continues on 403.
+      tolerated = {("SystemInfo", "GET")}
+
       def flow_line(m):
           return m.get("operation") and (
               m["decision"] == "allowed"
-              or (m["decision"] == "refused" and m.get("reason") == "no such object" and m["status"] == 404))
+              or (m["decision"] == "refused" and m.get("reason") == "no such object" and m["status"] == 404)
+              or (m["decision"] == "refused" and m.get("reason") == "refused by rule" and m["status"] == 403
+                  and (m["operation"], m["method"]) in tolerated))
 
       start_all()
       machine.wait_for_unit("multi-user.target")
