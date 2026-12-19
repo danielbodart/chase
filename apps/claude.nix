@@ -178,9 +178,12 @@ in
         };
       };
 
+      # The wrapped Claude Code's version, which home-manager reads to choose
+      # how it gives Claude Code its plugins.
       programs.claude-code.package = pkgs.symlinkJoin {
         name = "claude-code-tiered";
         paths = [ claudeLinks base ];
+        version = lib.getVersion base;
         inherit (base) meta;
       };
     };
