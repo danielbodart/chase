@@ -2,10 +2,10 @@
   description = "Agent policy: which sandbox a checkout gets, and which credential each app is given";
 
   inputs = {
-    # nixos-26.05, the release nix-config builds every host from. The
+    # nixos-unstable, which nix-config builds every host from. The
     # package needs little from it (a derivation that installs one file);
     # the module, the dev shell and the checks need the rest.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # flong runs the sessions, frisket is their network and holds their
     # credentials. Both are REAL inputs, not test-only: chase's module imports
@@ -49,10 +49,10 @@
     # PATH, and Claude Code's settings are the user's -- so those options have
     # to exist, but they are the CONSUMER's to provide: a consumer already
     # running home-manager as a NixOS module has them, and chase importing a
-    # second copy would fight the one they have. Its release branch for
-    # nixos-26.05, as home-manager pairs them.
+    # second copy would fight the one they have. Its master branch, which
+    # home-manager pairs with nixos-unstable.
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

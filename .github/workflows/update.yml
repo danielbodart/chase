@@ -1,6 +1,6 @@
 # The weekly update: every dependency of every kind moves, in one window
 # every danielbodart repo shares, Sunday 21:23 UTC. nix-config takes its own
-# at 23:23 on the same nixos-26.05.
+# at 23:23 on the same nixos-unstable.
 #
 # What moves, in order: every flake input (nix flake update); my own repos
 # chase takes, flong (a flake input) and frisket and quoin (flake inputs
